@@ -2,7 +2,7 @@ import json
 import streamlit as st
 from database import db
 from utils.license import is_pro, upgrade_prompt
-from utils.animations import get_animation_html
+from utils.animations import render_animation
 
 
 WORKOUT_TYPES = ["fat_burning", "athletic", "upper_body", "lower_body", "core", "deload", "custom"]
@@ -115,7 +115,7 @@ def render():
         current = st.session_state["current_exercises"]
 
         # Add exercise
-        col_add1, col_add2, col_add3 = st.columns([3, 1, 1])
+        col_add1, col_add2 = st.columns([3, 1])
         with col_add1:
             add_choice = st.selectbox(
                 "Add exercise to circuit",
@@ -129,12 +129,12 @@ def render():
                 if add_choice != "— select —":
                     st.session_state["current_exercises"].append(add_choice)
                     st.rerun()
-        with col_add3:
-            if add_choice != "— select —":
-                st.components.v1.html(
-                    get_animation_html(add_choice, width=80, height=95, show_label=False),
-                    height=100,
-                )
+
+        # Preview animation for the selected exercise
+        if add_choice != "— select —":
+            _, prev_col, _ = st.columns([2, 1, 2])
+            with prev_col:
+                render_animation(add_choice, phase="preview", width=110, show_label=True)
 
         # Current circuit list
         if not current:

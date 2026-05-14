@@ -13,7 +13,7 @@ from streamlit_autorefresh import st_autorefresh
 
 from database import db
 from utils.ai_client import calculate_calories
-from utils.animations import get_animation_html
+from utils.animations import render_animation
 
 # ── Audio helpers ─────────────────────────────────────────────────────────────
 
@@ -359,18 +359,6 @@ def render():
         else '<div class="next-exercise">&nbsp;</div>'
     )
 
-    # ── Exercise animation (above the countdown card) ────────────────────────
-    anim_exercise = current_exercise if phase == "work" else (
-        next_exercise.split(" → ")[-1] if next_exercise and " → " in next_exercise
-        else (next_exercise if next_exercise and next_exercise not in ("Last exercise!", "Final set!", "Round break")
-              else current_exercise)
-    )
-    if anim_exercise:
-        anim_html = get_animation_html(anim_exercise, width=160, height=180, show_label=False)
-        col_anim_l, col_anim_c, col_anim_r = st.columns([1, 1, 1])
-        with col_anim_c:
-            st.components.v1.html(anim_html, height=188)
-
     st.markdown(
         f"""
         <style>
@@ -429,6 +417,26 @@ def render():
     # ── Progress bar ──────────────────────────────────────────────────────────
     progress = min(1.0, elapsed_now / max(dur_now, 1))
     st.progress(progress)
+
+    # ── Exercise animation ────────────────────────────────────────────────────
+    if phase == "work":
+        anim_name = current_exercise
+        anim_phase = "work"
+    elif phase == "rest":
+        next_idx = exercise_idx + 1
+        anim_name = exercises[next_idx] if next_idx < len(exercises) else exercises[0]
+        anim_phase = "rest"
+    elif phase == "between_rounds":
+        anim_name = exercises[0]
+        anim_phase = "between_rounds"
+    else:  # prepare
+        anim_name = exercises[0] if exercises else ""
+        anim_phase = "prepare"
+
+    if anim_name:
+        _, anim_col, _ = st.columns([1, 2, 1])
+        with anim_col:
+            render_animation(anim_name, anim_phase, width=160, show_label=False)
 
     # ── Exercise circuit overview (always visible) ────────────────────────────
     circuit_items = []

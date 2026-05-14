@@ -3,7 +3,7 @@ import streamlit as st
 from database import db
 from utils.exercises_data import MUSCLE_GROUPS
 from utils.license import is_pro, upgrade_prompt
-from utils.animations import get_animation_html
+from utils.animations import get_animation_svg
 
 
 def _equipment_badge(eq: str) -> str:
@@ -55,9 +55,9 @@ def render():
         with st.expander(f"{_equipment_badge(ex['equipment'])}  **{ex['name']}**  — {ex['difficulty'].title()}"):
             col_anim, col_a, col_b = st.columns([1, 2, 1])
             with col_anim:
-                st.components.v1.html(
-                    get_animation_html(ex["name"], width=130, height=155, show_label=False),
-                    height=160,
+                st.markdown(
+                    get_animation_svg(ex["name"], str(ex["id"]), width=85),
+                    unsafe_allow_html=True,
                 )
             with col_a:
                 st.write(f"**Description:** {ex.get('description', '—')}")
