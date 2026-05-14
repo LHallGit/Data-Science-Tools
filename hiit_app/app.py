@@ -170,6 +170,49 @@ with st.sidebar:
     st.caption(f"🎯 {profile.get('primary_goal', 'fat_burning').replace('_', ' ').title()}")
     st.caption(f"💪 {profile.get('fitness_level', 'intermediate').title()}")
 
+# ── Mobile-friendly top navigation bar ───────────────────────────────────────
+# Renders in the main content area so it is always accessible on iOS/mobile
+# where the sidebar is collapsed and invisible.
+if st.session_state.get("page") != "workout_timer":
+    st.markdown(
+        """
+        <style>
+        /* Compact top-nav buttons */
+        div[data-testid="stHorizontalBlock"]:has(button[data-testid^="baseButton-"][key^="mnav_"]) button {
+            padding: 6px 2px !important;
+            font-size: 12px !important;
+            line-height: 1.2 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    _nav_items = [
+        ("home",             "🏠", "Home"),
+        ("workout_editor",   "✏️", "Editor"),
+        ("exercise_library", "📚", "Library"),
+        ("ai_planner",       "🤖", "AI"),
+        ("statistics",       "📊", "Stats"),
+        ("profile",          "👤", "Profile"),
+    ]
+    _nav_cols = st.columns(len(_nav_items))
+    for _col, (_page_key, _icon, _label) in zip(_nav_cols, _nav_items):
+        with _col:
+            _active = st.session_state.get("page") == _page_key
+            if st.button(
+                f"{_icon} {_label}",
+                key=f"mnav_{_page_key}",
+                use_container_width=True,
+                type="primary" if _active else "secondary",
+            ):
+                if _page_key != "workout_editor":
+                    st.session_state.pop("editing_template_id", None)
+                    st.session_state.pop("current_exercises", None)
+                    st.session_state.pop("_editor_template_id", None)
+                st.session_state["page"] = _page_key
+                st.rerun()
+    st.divider()
+
 # ── Page routing ──────────────────────────────────────────────────────────────
 page = st.session_state["page"]
 
