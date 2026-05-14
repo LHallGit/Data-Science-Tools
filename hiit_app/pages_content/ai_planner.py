@@ -2,10 +2,17 @@ import json
 import streamlit as st
 from database import db
 from utils.ai_client import generate_workout_suggestion
+from utils.license import is_pro, upgrade_prompt
 
 
 def render():
     st.title("🤖 AI Workout Planner")
+
+    if not is_pro():
+        st.caption("Intelligent workout scheduling based on your training history and muscle recovery.")
+        upgrade_prompt("AI Workout Planner")
+        return
+
     st.caption(
         "Describe the workout you want. The AI will analyse your recent history, "
         "check muscle fatigue, and build a tailored routine."

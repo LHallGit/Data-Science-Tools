@@ -1,6 +1,7 @@
 import json
 import streamlit as st
 from database import db
+from utils.license import is_pro, upgrade_prompt, FREE_TEMPLATE_LIMIT, PAYMENT_LINK, PRO_PRICE
 
 
 WORKOUT_TYPE_ICONS = {
@@ -29,22 +30,34 @@ def _estimated_duration(t: dict) -> int:
 
 
 def render():
+    pro = is_pro()
+
     st.title("HIIT Workouts")
-    st.caption("Select a workout to begin, or create a new one.")
+    if pro:
+        st.caption("Select a workout to begin, or create a new one.")
+    else:
+        st.caption(
+            f"**Free tier** — {FREE_TEMPLATE_LIMIT} workouts included. "
+            f"[Upgrade to Pro]({PAYMENT_LINK}) for unlimited workouts + AI planning."
+        )
 
     templates = db.get_all_templates()
     history = db.get_history(limit=50)
 
     col_new, col_ai = st.columns([1, 1])
     with col_new:
-        if st.button("➕  New Workout", use_container_width=True):
+        if st.button("➕  New Workout", use_container_width=True, disabled=not pro):
             st.session_state["page"] = "workout_editor"
             st.session_state["editing_template_id"] = None
             st.rerun()
+        if not pro:
+            st.caption("🔒 Pro only")
     with col_ai:
-        if st.button("🤖  AI Planner", use_container_width=True):
+        if st.button("🤖  AI Planner", use_container_width=True, disabled=not pro):
             st.session_state["page"] = "ai_planner"
             st.rerun()
+        if not pro:
+            st.caption("🔒 Pro only")
 
     st.divider()
 
@@ -52,9 +65,14 @@ def render():
         st.info("No workouts yet. Create one above or let the AI build one for you.")
         return
 
-    # Two-column card grid
+    # Free tier: first N templates are accessible, rest show a locked card
+    unlocked = templates if pro else templates[:FREE_TEMPLATE_LIMIT]
+    locked = [] if pro else templates[FREE_TEMPLATE_LIMIT:]
+
     cols = st.columns(2)
-    for i, t in enumerate(templates):
+
+    # ── Unlocked templates ────────────────────────────────────────────────────
+    for i, t in enumerate(unlocked):
         exercises = json.loads(t.get("exercises", "[]"))
         icon = WORKOUT_TYPE_ICONS.get(t.get("workout_type", "custom"), "⚙️")
         duration = _estimated_duration(t)
@@ -99,3 +117,34 @@ def render():
                         if st.button("Cancel", key=f"no_{t['id']}"):
                             st.session_state.pop(f"confirm_delete_{t['id']}", None)
                             st.rerun()
+
+    # ── Locked templates (free tier only) ─────────────────────────────────────
+    offset = len(unlocked)
+    for i, t in enumerate(locked):
+        icon = WORKOUT_TYPE_ICONS.get(t.get("workout_type", "custom"), "⚙️")
+        duration = _estimated_duration(t)
+
+        with cols[(offset + i) % 2]:
+            st.markdown(
+                f"""
+                <div style="
+                    border: 1px solid #333;
+                    border-radius: 12px;
+                    padding: 16px;
+                    opacity: 0.5;
+                    position: relative;
+                    margin-bottom: 8px;
+                ">
+                    <div style="font-size:18px; font-weight:700; color:white; margin-bottom:4px;">
+                        🔒 {icon} {t['name']}
+                    </div>
+                    <div style="font-size:13px; color:#aaa;">⏱ ~{duration} min</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # Show a single upgrade CTA if there are locked templates
+    if locked:
+        st.divider()
+        upgrade_prompt(f"{len(locked)} more workout{'s' if len(locked) > 1 else ''} locked")

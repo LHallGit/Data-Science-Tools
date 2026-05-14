@@ -1,6 +1,7 @@
 import json
 import streamlit as st
 from database import db
+from utils.license import is_pro, upgrade_prompt
 
 
 WORKOUT_TYPES = ["fat_burning", "athletic", "upper_body", "lower_body", "core", "deload", "custom"]
@@ -15,6 +16,15 @@ def _duration_preview(work_time, rest_time, rounds, rest_between, num_exercises)
 def render():
     template_id = st.session_state.get("editing_template_id")
     template = db.get_template(template_id) if template_id else None
+
+    # Free users can edit existing templates but cannot create new ones
+    if not template_id and not is_pro():
+        st.title("New Workout")
+        if st.button("← Back to Home"):
+            st.session_state["page"] = "home"
+            st.rerun()
+        upgrade_prompt("Creating custom workouts")
+        return
 
     st.title("Edit Workout" if template else "New Workout")
 

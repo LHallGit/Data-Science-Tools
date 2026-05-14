@@ -2,6 +2,7 @@ import json
 import streamlit as st
 from database import db
 from utils.exercises_data import MUSCLE_GROUPS
+from utils.license import is_pro, upgrade_prompt
 
 
 def _equipment_badge(eq: str) -> str:
@@ -69,7 +70,11 @@ def render():
 
     st.divider()
 
-    # ── Add / Edit form ───────────────────────────────────────────────────────
+    # ── Add / Edit form (Pro only) ────────────────────────────────────────────
+    if not is_pro():
+        upgrade_prompt("Adding custom exercises", compact=True)
+        return
+
     edit_id = st.session_state.get("edit_exercise_id")
     edit_data = db.get_exercise_by_id(edit_id) if edit_id else None
     form_title = f"Edit: {edit_data['name']}" if edit_data else "Add New Exercise"
