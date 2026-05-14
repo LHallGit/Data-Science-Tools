@@ -16,7 +16,12 @@ def render():
         st.rerun()
 
     profile = db.get_profile()
-    api_key = profile.get("api_key", "")
+
+    # Prefer API key from Streamlit secrets (cloud), fall back to profile setting (local)
+    try:
+        api_key = st.secrets.get("ANTHROPIC_API_KEY", "") or profile.get("api_key", "")
+    except Exception:
+        api_key = profile.get("api_key", "")
 
     if not api_key:
         st.warning(

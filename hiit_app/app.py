@@ -58,6 +58,41 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ── Password protection (only active when APP_PASSWORD secret is set) ─────────
+
+def _check_password() -> bool:
+    """Return True if the user is authenticated or no password is configured."""
+    try:
+        app_password = st.secrets.get("APP_PASSWORD", "")
+    except Exception:
+        return True  # Local mode — no secrets file, skip auth
+
+    if not app_password:
+        return True  # Cloud mode but no password configured
+
+    if st.session_state.get("_authenticated"):
+        return True
+
+    # Centre the login form
+    _, col, _ = st.columns([1, 2, 1])
+    with col:
+        st.markdown("## 🏋️ HIIT Workout AI")
+        st.markdown("---")
+        with st.form("auth_form"):
+            pwd = st.text_input("Password", type="password", placeholder="Enter your password")
+            submitted = st.form_submit_button("Open App", type="primary", use_container_width=True)
+        if submitted:
+            if pwd == app_password:
+                st.session_state["_authenticated"] = True
+                st.rerun()
+            else:
+                st.error("Incorrect password. Try again.")
+    return False
+
+
+if not _check_password():
+    st.stop()
+
 # ── Database init ──────────────────────────────────────────────────────────────
 db.init_db()
 
