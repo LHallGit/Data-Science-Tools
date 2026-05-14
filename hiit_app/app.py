@@ -1,0 +1,149 @@
+"""
+HIIT Workout AI App
+Run with: streamlit run app.py
+"""
+
+import json
+import streamlit as st
+
+from database import db
+from utils.exercises_data import DEFAULT_EXERCISES, DEFAULT_TEMPLATES
+
+# ── Page config ───────────────────────────────────────────────────────────────
+st.set_page_config(
+    page_title="HIIT Workout AI",
+    page_icon="🏋️",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ── Global dark theme CSS ──────────────────────────────────────────────────────
+st.markdown(
+    """
+    <style>
+    /* Dark background */
+    .stApp { background-color: #0e1117; }
+
+    /* Sidebar */
+    section[data-testid="stSidebar"] { background-color: #1a1a2e; }
+    section[data-testid="stSidebar"] .stRadio label { font-size: 15px; }
+
+    /* Cards */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 12px !important;
+        border: 1px solid #2a2a3e !important;
+    }
+
+    /* Buttons */
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 700;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background: linear-gradient(135deg, #c0392b, #a93226);
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] { background: #1a1a2e; border-radius: 8px; padding: 10px; }
+
+    /* Hide Streamlit branding */
+    #MainMenu { visibility: hidden; }
+    footer { visibility: hidden; }
+    header { visibility: hidden; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# ── Database init ──────────────────────────────────────────────────────────────
+db.init_db()
+
+# Seed exercises and default templates on first run
+if not db.exercises_seeded():
+    for ex in DEFAULT_EXERCISES:
+        try:
+            db.insert_exercise(ex)
+        except Exception:
+            pass  # duplicate name, skip
+
+    all_ex = db.get_all_exercises()
+    ex_name_to_id = {e["name"]: e["id"] for e in all_ex}
+
+    for tmpl in DEFAULT_TEMPLATES:
+        # Resolve exercise names to confirmed names (skip unknown)
+        valid_exercises = [n for n in tmpl["exercises"] if n in ex_name_to_id]
+        tmpl_copy = dict(tmpl)
+        tmpl_copy["exercises"] = valid_exercises
+        try:
+            db.insert_template(tmpl_copy)
+        except Exception:
+            pass
+
+# ── Navigation ────────────────────────────────────────────────────────────────
+if "page" not in st.session_state:
+    st.session_state["page"] = "home"
+
+with st.sidebar:
+    st.markdown("## 🏋️ HIIT Workout AI")
+    st.divider()
+
+    pages = {
+        "home":             "🏠  Workouts",
+        "workout_editor":   "✏️  Workout Editor",
+        "exercise_library": "📚  Exercise Library",
+        "ai_planner":       "🤖  AI Planner",
+        "statistics":       "📊  Statistics",
+        "profile":          "👤  Profile & Settings",
+    }
+
+    for page_key, label in pages.items():
+        # During an active workout, lock navigation away from the timer
+        if st.session_state.get("page") == "workout_timer" and page_key != "workout_timer":
+            continue  # hide other nav items during workout
+        if st.button(label, key=f"nav_{page_key}", use_container_width=True):
+            if page_key != "workout_editor":
+                st.session_state.pop("editing_template_id", None)
+                st.session_state.pop("current_exercises", None)
+                st.session_state.pop("_editor_template_id", None)
+            st.session_state["page"] = page_key
+            st.rerun()
+
+    st.divider()
+    profile = db.get_profile()
+    st.caption(f"👤 {profile.get('name', 'User')}")
+    st.caption(f"🎯 {profile.get('primary_goal', 'fat_burning').replace('_', ' ').title()}")
+    st.caption(f"💪 {profile.get('fitness_level', 'intermediate').title()}")
+
+# ── Page routing ──────────────────────────────────────────────────────────────
+page = st.session_state["page"]
+
+if page == "home":
+    from pages_content import home
+    home.render()
+
+elif page == "workout_editor":
+    from pages_content import workout_editor
+    workout_editor.render()
+
+elif page == "workout_timer":
+    from pages_content import workout_timer
+    workout_timer.render()
+
+elif page == "exercise_library":
+    from pages_content import exercise_library
+    exercise_library.render()
+
+elif page == "ai_planner":
+    from pages_content import ai_planner
+    ai_planner.render()
+
+elif page == "statistics":
+    from pages_content import statistics
+    statistics.render()
+
+elif page == "profile":
+    from pages_content import profile
+    profile.render()
