@@ -1,3 +1,22 @@
+# Each entry: (equipment_name, display_name, is_owned_by_default)
+# bodyweight is always owned; others the user toggles in their inventory.
+DEFAULT_INVENTORY = [
+    ("bodyweight",    "Bodyweight",          1),
+    ("dumbbell",      "Dumbbells",           0),
+    ("kettlebell",    "Kettlebell",          0),
+    ("barbell",       "Barbell",             0),
+    ("sledgehammer",  "Sledgehammer",        0),
+    ("power_twister", "Power Twister",       0),
+    ("ab_wheel",      "Ab Rollout Wheel",    0),
+    ("medium_tyre",   "Medium Tyre",         0),
+    ("large_tyre",    "Large Tyre",          0),
+    ("deadball",      "Deadball (10 kg)",    0),
+    ("wall_ball",     "Wall Ball",           0),
+]
+
+# Human-readable labels used in the UI
+EQUIPMENT_DISPLAY = {item[0]: item[1] for item in DEFAULT_INVENTORY}
+
 MUSCLE_GROUPS = [
     "Full Body", "Cardio",
     "Chest", "Back", "Shoulders", "Biceps", "Triceps",
@@ -342,6 +361,245 @@ DEFAULT_EXERCISES = [
         "muscles_secondary": ["Core", "Back", "Cardio"],
         "equipment": "kettlebell", "difficulty": "advanced", "met_value": 8.5,
         "description": "Swing KB between legs then pull and punch hand through to lock out overhead.",
+    },
+    # ── Sledgehammer ──────────────────────────────────────────────────────────
+    {
+        "name": "Sledgehammer Tyre Strikes",
+        "muscles_primary": ["Full Body", "Shoulders", "Core"],
+        "muscles_secondary": ["Back", "Triceps", "Obliques"],
+        "equipment": "sledgehammer", "difficulty": "intermediate", "met_value": 9.0,
+        "description": "Swing sledgehammer overhead and strike tyre alternating sides. Explosive power generator.",
+    },
+    {
+        "name": "Sledgehammer Overhead Strikes",
+        "muscles_primary": ["Shoulders", "Back", "Core"],
+        "muscles_secondary": ["Triceps", "Glutes"],
+        "equipment": "sledgehammer", "difficulty": "intermediate", "met_value": 8.5,
+        "description": "Two-handed overhead strike straight down onto tyre with full hip extension.",
+    },
+    {
+        "name": "Sledgehammer Rotational Strikes",
+        "muscles_primary": ["Obliques", "Core", "Shoulders"],
+        "muscles_secondary": ["Back", "Hips"],
+        "equipment": "sledgehammer", "difficulty": "intermediate", "met_value": 8.5,
+        "description": "Strike tyre from one side only per set — maximum rotational power through the core.",
+    },
+    {
+        "name": "Sledgehammer Carry and Strike",
+        "muscles_primary": ["Full Body", "Cardio"],
+        "muscles_secondary": ["Core", "Shoulders", "Glutes"],
+        "equipment": "sledgehammer", "difficulty": "advanced", "met_value": 9.0,
+        "description": "Carry sledgehammer across space, strike tyre, carry back — continuous movement.",
+    },
+    # ── Barbell ───────────────────────────────────────────────────────────────
+    {
+        "name": "Barbell Deadlifts",
+        "muscles_primary": ["Hamstrings", "Glutes", "Lower Back"],
+        "muscles_secondary": ["Core", "Back", "Quadriceps"],
+        "equipment": "barbell", "difficulty": "intermediate", "met_value": 6.0,
+        "description": "Hip hinge to grip bar at mid-shin, drive floor away to stand fully upright.",
+    },
+    {
+        "name": "Barbell Squats",
+        "muscles_primary": ["Quadriceps", "Glutes"],
+        "muscles_secondary": ["Hamstrings", "Core", "Lower Back"],
+        "equipment": "barbell", "difficulty": "intermediate", "met_value": 6.0,
+        "description": "Bar across upper back, squat until thighs parallel, drive through heels to stand.",
+    },
+    {
+        "name": "Barbell Romanian Deadlifts",
+        "muscles_primary": ["Hamstrings", "Glutes", "Lower Back"],
+        "muscles_secondary": ["Core", "Calves"],
+        "equipment": "barbell", "difficulty": "intermediate", "met_value": 5.5,
+        "description": "Soft knee bend, hinge at hips lowering bar along thighs, squeeze glutes to return.",
+    },
+    {
+        "name": "Barbell Clean and Press",
+        "muscles_primary": ["Full Body", "Shoulders", "Quadriceps"],
+        "muscles_secondary": ["Core", "Back", "Triceps"],
+        "equipment": "barbell", "difficulty": "advanced", "met_value": 8.5,
+        "description": "Pull bar explosively from floor to shoulders (clean), then press overhead.",
+    },
+    {
+        "name": "Barbell Bent Over Rows",
+        "muscles_primary": ["Back", "Biceps"],
+        "muscles_secondary": ["Lower Back", "Core", "Shoulders"],
+        "equipment": "barbell", "difficulty": "intermediate", "met_value": 5.0,
+        "description": "Hinge forward 45°, pull bar to lower ribcage, squeeze shoulder blades at top.",
+    },
+    {
+        "name": "Barbell Thrusters",
+        "muscles_primary": ["Quadriceps", "Glutes", "Shoulders"],
+        "muscles_secondary": ["Core", "Triceps", "Full Body"],
+        "equipment": "barbell", "difficulty": "advanced", "met_value": 9.0,
+        "description": "Bar at shoulders, squat deep then drive up and press overhead in one motion.",
+    },
+    # ── Power Twister ─────────────────────────────────────────────────────────
+    {
+        "name": "Power Twister Chest Press",
+        "muscles_primary": ["Chest", "Shoulders"],
+        "muscles_secondary": ["Triceps", "Core"],
+        "equipment": "power_twister", "difficulty": "beginner", "met_value": 4.0,
+        "description": "Hold twister at chest level, squeeze both ends together, release with control.",
+    },
+    {
+        "name": "Power Twister Curl",
+        "muscles_primary": ["Biceps", "Chest"],
+        "muscles_secondary": ["Forearms", "Shoulders"],
+        "equipment": "power_twister", "difficulty": "beginner", "met_value": 3.5,
+        "description": "Hold at waist, curl one end upward against resistance, lower slowly.",
+    },
+    {
+        "name": "Power Twister Lateral Press",
+        "muscles_primary": ["Shoulders", "Back"],
+        "muscles_secondary": ["Core", "Chest"],
+        "equipment": "power_twister", "difficulty": "intermediate", "met_value": 4.0,
+        "description": "Hold overhead, squeeze ends downward and outward to work rear delts and lats.",
+    },
+    {
+        "name": "Power Twister Overhead Press",
+        "muscles_primary": ["Shoulders", "Triceps"],
+        "muscles_secondary": ["Core", "Back"],
+        "equipment": "power_twister", "difficulty": "intermediate", "met_value": 4.0,
+        "description": "Press twister overhead from shoulder height, extend fully then lower with control.",
+    },
+    # ── Ab Rollout Wheel ──────────────────────────────────────────────────────
+    {
+        "name": "Kneeling Ab Rollouts",
+        "muscles_primary": ["Core", "Shoulders"],
+        "muscles_secondary": ["Lower Back", "Triceps"],
+        "equipment": "ab_wheel", "difficulty": "intermediate", "met_value": 5.0,
+        "description": "Kneel and roll wheel forward until body is extended, pull back using core.",
+    },
+    {
+        "name": "Ab Wheel Rollouts",
+        "muscles_primary": ["Core", "Shoulders", "Lower Back"],
+        "muscles_secondary": ["Triceps", "Hip Flexors"],
+        "equipment": "ab_wheel", "difficulty": "advanced", "met_value": 6.0,
+        "description": "From standing, roll wheel forward until almost horizontal, return under control.",
+    },
+    {
+        "name": "Ab Wheel Pike",
+        "muscles_primary": ["Core", "Shoulders"],
+        "muscles_secondary": ["Hip Flexors", "Glutes"],
+        "equipment": "ab_wheel", "difficulty": "advanced", "met_value": 6.0,
+        "description": "In push-up position with feet on wheel, pike hips up bringing wheel toward hands.",
+    },
+    # ── Medium Tyre ───────────────────────────────────────────────────────────
+    {
+        "name": "Medium Tyre Flips",
+        "muscles_primary": ["Full Body", "Glutes", "Hamstrings"],
+        "muscles_secondary": ["Back", "Core", "Shoulders"],
+        "equipment": "medium_tyre", "difficulty": "intermediate", "met_value": 8.0,
+        "description": "Squat under tyre, drive hips into it, flip it forward. Reset and repeat.",
+    },
+    {
+        "name": "Tyre Jump-ins",
+        "muscles_primary": ["Quadriceps", "Calves", "Cardio"],
+        "muscles_secondary": ["Core", "Glutes"],
+        "equipment": "medium_tyre", "difficulty": "intermediate", "met_value": 8.0,
+        "description": "Jump both feet in and out of tyre in a rapid in-out-in pattern.",
+    },
+    {
+        "name": "Tyre Push",
+        "muscles_primary": ["Chest", "Shoulders", "Quadriceps"],
+        "muscles_secondary": ["Core", "Triceps"],
+        "equipment": "medium_tyre", "difficulty": "intermediate", "met_value": 7.5,
+        "description": "Lean hands on tyre, drive it along ground by pushing with arms and legs.",
+    },
+    {
+        "name": "Tyre Lateral Hops",
+        "muscles_primary": ["Calves", "Quadriceps", "Cardio"],
+        "muscles_secondary": ["Glutes", "Core"],
+        "equipment": "medium_tyre", "difficulty": "beginner", "met_value": 7.5,
+        "description": "Side-hop over tyre repeatedly, landing softly on balls of feet each side.",
+    },
+    # ── Large Tyre ────────────────────────────────────────────────────────────
+    {
+        "name": "Large Tyre Flips",
+        "muscles_primary": ["Full Body", "Glutes", "Hamstrings", "Back"],
+        "muscles_secondary": ["Core", "Shoulders", "Quadriceps"],
+        "equipment": "large_tyre", "difficulty": "advanced", "met_value": 9.0,
+        "description": "Drive hips into tyre, explosively extend hips and knees to flip it forward.",
+    },
+    {
+        "name": "Large Tyre Box Jumps",
+        "muscles_primary": ["Quadriceps", "Glutes", "Calves"],
+        "muscles_secondary": ["Hamstrings", "Core"],
+        "equipment": "large_tyre", "difficulty": "intermediate", "met_value": 8.0,
+        "description": "Jump explosively onto the face of the large tyre, land softly, step down.",
+    },
+    {
+        "name": "Large Tyre Push Sled",
+        "muscles_primary": ["Full Body", "Quadriceps", "Chest"],
+        "muscles_secondary": ["Shoulders", "Core", "Calves"],
+        "equipment": "large_tyre", "difficulty": "advanced", "met_value": 9.0,
+        "description": "Lean into tyre and drive it along ground with full body force — explosive cardio.",
+    },
+    # ── Deadball ──────────────────────────────────────────────────────────────
+    {
+        "name": "Deadball Slams",
+        "muscles_primary": ["Full Body", "Core", "Shoulders"],
+        "muscles_secondary": ["Back", "Glutes", "Triceps"],
+        "equipment": "deadball", "difficulty": "intermediate", "met_value": 8.5,
+        "description": "Lift deadball overhead then slam it hard into ground. Pick up and repeat immediately.",
+    },
+    {
+        "name": "Deadball Over-the-Shoulder",
+        "muscles_primary": ["Full Body", "Back", "Glutes"],
+        "muscles_secondary": ["Core", "Shoulders", "Hamstrings"],
+        "equipment": "deadball", "difficulty": "intermediate", "met_value": 8.5,
+        "description": "Deadlift ball from floor and heave it over one shoulder. Alternate sides.",
+    },
+    {
+        "name": "Deadball Squat and Carry",
+        "muscles_primary": ["Quadriceps", "Glutes", "Core"],
+        "muscles_secondary": ["Hamstrings", "Back", "Shoulders"],
+        "equipment": "deadball", "difficulty": "intermediate", "met_value": 7.5,
+        "description": "Bear-hug deadball, squat to parallel, stand, carry across set distance and back.",
+    },
+    {
+        "name": "Deadball Russian Twists",
+        "muscles_primary": ["Obliques", "Core"],
+        "muscles_secondary": ["Hip Flexors", "Shoulders"],
+        "equipment": "deadball", "difficulty": "intermediate", "met_value": 4.5,
+        "description": "Seated, feet raised, hold deadball and rotate side to side tapping floor each rep.",
+    },
+    {
+        "name": "Deadball Burpees",
+        "muscles_primary": ["Full Body", "Cardio"],
+        "muscles_secondary": ["Core", "Shoulders", "Glutes"],
+        "equipment": "deadball", "difficulty": "advanced", "met_value": 9.0,
+        "description": "Place ball down, do a burpee over it, pick it up and slam. Continuous circuit.",
+    },
+    # ── Wall Ball ─────────────────────────────────────────────────────────────
+    {
+        "name": "Wall Ball Shots",
+        "muscles_primary": ["Full Body", "Quadriceps", "Shoulders"],
+        "muscles_secondary": ["Glutes", "Core", "Triceps"],
+        "equipment": "wall_ball", "difficulty": "intermediate", "met_value": 8.5,
+        "description": "Squat holding ball, drive up explosively and throw ball to target on wall, catch and repeat.",
+    },
+    {
+        "name": "Wall Ball Side Throws",
+        "muscles_primary": ["Obliques", "Core", "Shoulders"],
+        "muscles_secondary": ["Back", "Chest"],
+        "equipment": "wall_ball", "difficulty": "intermediate", "met_value": 7.5,
+        "description": "Stand sideways to wall, rotate and throw ball against wall, catch and rotate back.",
+    },
+    {
+        "name": "Wall Ball Overhead Slams",
+        "muscles_primary": ["Core", "Shoulders", "Full Body"],
+        "muscles_secondary": ["Triceps", "Back", "Glutes"],
+        "equipment": "wall_ball", "difficulty": "intermediate", "met_value": 8.0,
+        "description": "Raise ball overhead, slam it into ground with full force, catch on bounce.",
+    },
+    {
+        "name": "Wall Ball Squat Throws",
+        "muscles_primary": ["Quadriceps", "Glutes", "Shoulders"],
+        "muscles_secondary": ["Core", "Calves"],
+        "equipment": "wall_ball", "difficulty": "beginner", "met_value": 7.5,
+        "description": "Squat with ball at chest, stand and throw ball upward against wall, catch in squat.",
     },
 ]
 

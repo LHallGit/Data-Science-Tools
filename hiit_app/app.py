@@ -7,7 +7,7 @@ import json
 import streamlit as st
 
 from database import db
-from utils.exercises_data import DEFAULT_EXERCISES, DEFAULT_TEMPLATES
+from utils.exercises_data import DEFAULT_EXERCISES, DEFAULT_TEMPLATES, DEFAULT_INVENTORY
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -73,7 +73,6 @@ if not db.exercises_seeded():
     ex_name_to_id = {e["name"]: e["id"] for e in all_ex}
 
     for tmpl in DEFAULT_TEMPLATES:
-        # Resolve exercise names to confirmed names (skip unknown)
         valid_exercises = [n for n in tmpl["exercises"] if n in ex_name_to_id]
         tmpl_copy = dict(tmpl)
         tmpl_copy["exercises"] = valid_exercises
@@ -81,6 +80,25 @@ if not db.exercises_seeded():
             db.insert_template(tmpl_copy)
         except Exception:
             pass
+else:
+    # Add any new exercises that weren't in the original seed (equipment update)
+    existing_names = {e["name"] for e in db.get_all_exercises()}
+    for ex in DEFAULT_EXERCISES:
+        if ex["name"] not in existing_names:
+            try:
+                db.insert_exercise(ex)
+            except Exception:
+                pass
+
+# Seed equipment inventory on first run (or if new items were added)
+if not db.inventory_seeded():
+    db.seed_inventory(DEFAULT_INVENTORY)
+else:
+    # Add any new equipment types not yet in the inventory
+    existing_inv = {item["equipment_name"] for item in db.get_inventory()}
+    new_items = [item for item in DEFAULT_INVENTORY if item[0] not in existing_inv]
+    if new_items:
+        db.seed_inventory(new_items)
 
 # ── Navigation ────────────────────────────────────────────────────────────────
 if "page" not in st.session_state:

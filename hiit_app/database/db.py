@@ -84,6 +84,13 @@ def init_db():
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (template_id) REFERENCES workout_templates(id)
             );
+
+            CREATE TABLE IF NOT EXISTS equipment_inventory (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                equipment_name TEXT NOT NULL UNIQUE,
+                display_name TEXT NOT NULL,
+                is_owned INTEGER DEFAULT 0
+            );
         """)
 
 
@@ -319,3 +326,45 @@ def get_last_ai_suggestion():
             "SELECT * FROM ai_suggestions ORDER BY created_at DESC LIMIT 1"
         ).fetchone()
         return dict(row) if row else None
+
+
+# ── Equipment Inventory ───────────────────────────────────────────────────────
+
+def get_inventory() -> list:
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM equipment_inventory ORDER BY id"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def get_owned_equipment() -> list:
+    """Return list of equipment_name strings the user has marked as owned."""
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT equipment_name FROM equipment_inventory WHERE is_owned=1"
+        ).fetchall()
+        return [r["equipment_name"] for r in rows]
+
+
+def set_equipment_owned(equipment_name: str, is_owned: bool):
+    with get_connection() as conn:
+        conn.execute(
+            "UPDATE equipment_inventory SET is_owned=? WHERE equipment_name=?",
+            (1 if is_owned else 0, equipment_name),
+        )
+
+
+def inventory_seeded() -> bool:
+    with get_connection() as conn:
+        count = conn.execute("SELECT COUNT(*) FROM equipment_inventory").fetchone()[0]
+        return count > 0
+
+
+def seed_inventory(items: list):
+    """Insert inventory items; items is list of (equipment_name, display_name, is_owned)."""
+    with get_connection() as conn:
+        conn.executemany(
+            "INSERT OR IGNORE INTO equipment_inventory (equipment_name, display_name, is_owned) VALUES (?,?,?)",
+            items,
+        )

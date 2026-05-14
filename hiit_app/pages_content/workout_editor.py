@@ -83,7 +83,8 @@ def render():
         if equipment_type == "bodyweight":
             available = db.get_exercises_by_equipment(["bodyweight"])
         else:
-            available = db.get_exercises_by_equipment(["bodyweight", "dumbbell", "kettlebell"])
+            owned = db.get_owned_equipment()
+            available = db.get_exercises_by_equipment(owned if owned else ["bodyweight"])
 
         exercise_names = [e["name"] for e in available]
 

@@ -124,6 +124,37 @@ def _init_timer(template: dict, exercises: list):
     }
 
 
+def _next_exercise(timer: dict) -> str:
+    """Return a human-readable label for the next thing coming up after the current phase."""
+    phase = timer["phase"]
+    exercises = timer["exercises"]
+    idx = timer["exercise_idx"]
+    cfg = timer["config"]
+    round_num = timer["round_num"]
+    total_rounds = cfg["rounds"]
+
+    if phase == "prepare":
+        return exercises[0] if exercises else ""
+
+    if phase == "work":
+        if idx < len(exercises) - 1:
+            return exercises[idx + 1]
+        if round_num < total_rounds:
+            return f"Round break → {exercises[0]}"
+        return "Last exercise!"
+
+    if phase == "rest":
+        next_idx = idx + 1
+        if next_idx < len(exercises):
+            return exercises[next_idx]
+        return "Round break" if round_num < total_rounds else "Final set!"
+
+    if phase == "between_rounds":
+        return exercises[0]
+
+    return ""
+
+
 def _phase_duration(timer: dict) -> float:
     cfg = timer["config"]
     p = timer["phase"]
@@ -317,8 +348,15 @@ def render():
     exercise_idx = timer["exercise_idx"]
     exercises = timer["exercises"]
     current_exercise = exercises[exercise_idx] if phase in ("work", "rest") else ""
+    next_exercise = _next_exercise(timer)
     round_num = timer["round_num"]
     total_rounds = cfg["rounds"]
+
+    next_html = (
+        f'<div class="next-exercise">NEXT &nbsp;→&nbsp; {next_exercise}</div>'
+        if next_exercise
+        else '<div class="next-exercise">&nbsp;</div>'
+    )
 
     st.markdown(
         f"""
@@ -351,16 +389,24 @@ def render():
             line-height: 1;
             font-family: 'Courier New', monospace;
         }}
+        .next-exercise {{
+            font-size: 20px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.65);
+            margin-top: 16px;
+            letter-spacing: 1px;
+        }}
         .round-info {{
             font-size: 18px;
             color: rgba(255,255,255,0.75);
-            margin-top: 12px;
+            margin-top: 10px;
         }}
         </style>
         <div class="timer-box">
             <div class="phase-label">{phase_label}</div>
             <div class="exercise-name">{current_exercise}</div>
             <div class="countdown-number">{int(remaining):02d}</div>
+            {next_html}
             <div class="round-info">Round {round_num} / {total_rounds}</div>
         </div>
         """,
@@ -371,11 +417,26 @@ def render():
     progress = min(1.0, elapsed_now / max(dur_now, 1))
     st.progress(progress)
 
-    # ── Upcoming exercises ────────────────────────────────────────────────────
-    with st.expander("Upcoming exercises"):
-        for i, ex in enumerate(exercises):
-            marker = "▶" if i == exercise_idx and phase == "work" else ("○" if i > exercise_idx else "✓")
-            st.write(f"{marker}  {i + 1}. {ex}")
+    # ── Exercise circuit overview (always visible) ────────────────────────────
+    circuit_items = []
+    for i, ex in enumerate(exercises):
+        if i < exercise_idx or (i == exercise_idx and phase not in ("work",)):
+            marker = "✓"
+            style = "color:#aaa; text-decoration:line-through;"
+        elif i == exercise_idx and phase == "work":
+            marker = "▶"
+            style = "color:white; font-weight:700;"
+        else:
+            marker = f"{i + 1}."
+            style = "color:#ccc;"
+        circuit_items.append(f'<span style="{style}">{marker} {ex}</span>')
+
+    st.markdown(
+        "<div style='display:flex; flex-wrap:wrap; gap:14px; margin:8px 0 4px 0; font-size:15px;'>"
+        + "".join(circuit_items)
+        + "</div>",
+        unsafe_allow_html=True,
+    )
 
     # ── Controls ──────────────────────────────────────────────────────────────
     col1, col2, col3 = st.columns(3)

@@ -1,5 +1,6 @@
 import streamlit as st
 from database import db
+from utils.exercises_data import DEFAULT_INVENTORY, EQUIPMENT_DISPLAY
 
 
 def render():
@@ -75,3 +76,31 @@ def render():
         })
         st.success("Profile saved!")
         st.rerun()
+
+    # ── Equipment Inventory ───────────────────────────────────────────────────
+    st.divider()
+    st.subheader("Equipment Inventory")
+    st.caption(
+        "Tick the equipment you own. The workout editor and AI planner will only "
+        "suggest exercises that match your inventory."
+    )
+
+    inventory = db.get_inventory()
+    inv_map = {item["equipment_name"]: item for item in inventory}
+
+    col1, col2 = st.columns(2)
+    for i, (eq_name, display_name, _default) in enumerate(DEFAULT_INVENTORY):
+        item = inv_map.get(eq_name, {})
+        is_owned = bool(item.get("is_owned", 0))
+        locked = eq_name == "bodyweight"  # bodyweight always owned
+
+        with (col1 if i % 2 == 0 else col2):
+            new_val = st.checkbox(
+                display_name,
+                value=True if locked else is_owned,
+                disabled=locked,
+                key=f"inv_{eq_name}",
+            )
+            if not locked and new_val != is_owned:
+                db.set_equipment_owned(eq_name, new_val)
+                st.rerun()

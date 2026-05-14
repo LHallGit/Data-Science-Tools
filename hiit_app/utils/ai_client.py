@@ -32,9 +32,11 @@ def _calculate_fatigue(recent_history: list, all_exercises: list) -> dict:
     return {k: round(v, 1) for k, v in fatigue.items() if v > 0}
 
 
-def _build_exercise_library_text(exercises: list, equipment_type: str) -> str:
+def _build_exercise_library_text(exercises: list, equipment_type: str, owned_equipment: list = None) -> str:
     if equipment_type == "bodyweight":
         allowed = ["bodyweight"]
+    elif owned_equipment:
+        allowed = owned_equipment
     else:
         allowed = ["bodyweight", "dumbbell", "kettlebell"]
 
@@ -70,6 +72,7 @@ def generate_workout_suggestion(
     all_exercises: list,
     equipment_type: str,
     api_key: str,
+    owned_equipment: list = None,
 ) -> dict:
     """
     Call Claude to generate a structured workout suggestion.
@@ -82,7 +85,7 @@ def generate_workout_suggestion(
         else "  All muscle groups fully recovered."
     )
 
-    exercise_library_text = _build_exercise_library_text(all_exercises, equipment_type)
+    exercise_library_text = _build_exercise_library_text(all_exercises, equipment_type, owned_equipment)
     history_text = _build_history_text(recent_history)
 
     system_prompt = """You are an expert HIIT coach and sports scientist.

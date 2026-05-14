@@ -60,6 +60,7 @@ def render():
 
         with st.spinner("Analysing your workout history and generating a routine..."):
             try:
+                owned_equipment = db.get_owned_equipment()
                 suggestion = generate_workout_suggestion(
                     user_request=user_request,
                     profile=profile,
@@ -67,6 +68,7 @@ def render():
                     all_exercises=all_exercises,
                     equipment_type=equipment_type,
                     api_key=api_key,
+                    owned_equipment=owned_equipment,
                 )
                 suggestion_id = db.insert_ai_suggestion(user_request, suggestion)
                 st.session_state["ai_suggestion"] = suggestion
