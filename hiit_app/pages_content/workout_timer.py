@@ -13,6 +13,7 @@ from streamlit_autorefresh import st_autorefresh
 
 from database import db
 from utils.ai_client import calculate_calories
+from utils.animations import get_animation_html
 
 # ── Audio helpers ─────────────────────────────────────────────────────────────
 
@@ -357,6 +358,18 @@ def render():
         if next_exercise
         else '<div class="next-exercise">&nbsp;</div>'
     )
+
+    # ── Exercise animation (above the countdown card) ────────────────────────
+    anim_exercise = current_exercise if phase == "work" else (
+        next_exercise.split(" → ")[-1] if next_exercise and " → " in next_exercise
+        else (next_exercise if next_exercise and next_exercise not in ("Last exercise!", "Final set!", "Round break")
+              else current_exercise)
+    )
+    if anim_exercise:
+        anim_html = get_animation_html(anim_exercise, width=160, height=180, show_label=False)
+        col_anim_l, col_anim_c, col_anim_r = st.columns([1, 1, 1])
+        with col_anim_c:
+            st.components.v1.html(anim_html, height=188)
 
     st.markdown(
         f"""

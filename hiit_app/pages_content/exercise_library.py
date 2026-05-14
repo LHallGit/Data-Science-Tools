@@ -3,6 +3,7 @@ import streamlit as st
 from database import db
 from utils.exercises_data import MUSCLE_GROUPS
 from utils.license import is_pro, upgrade_prompt
+from utils.animations import get_animation_html
 
 
 def _equipment_badge(eq: str) -> str:
@@ -52,7 +53,12 @@ def render():
         primary = json.loads(ex.get("muscles_primary", "[]"))
         secondary = json.loads(ex.get("muscles_secondary", "[]"))
         with st.expander(f"{_equipment_badge(ex['equipment'])}  **{ex['name']}**  — {ex['difficulty'].title()}"):
-            col_a, col_b = st.columns([2, 1])
+            col_anim, col_a, col_b = st.columns([1, 2, 1])
+            with col_anim:
+                st.components.v1.html(
+                    get_animation_html(ex["name"], width=130, height=155, show_label=False),
+                    height=160,
+                )
             with col_a:
                 st.write(f"**Description:** {ex.get('description', '—')}")
                 st.write(f"**Primary muscles:** {', '.join(primary)}")
